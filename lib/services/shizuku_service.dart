@@ -2,12 +2,30 @@ import 'package:shizuku_api/shizuku_api.dart';
 
 class ShizukuService {
   final ShizukuApi _api = ShizukuApi();
+  bool _isConnected = false;
+  bool _hasPerm = false;
 
   /// Check if Shizuku server is running
   Future<bool> isShizukuAvailable() async {
     try {
-      final result = await _api.pingBinder();
-      return result ?? false;
+      // Try pingBinder first
+      final pingResult = await _api.pingBinder();
+      if (pingResult == true) {
+        _isConnected = true;
+        return true;
+      }
+      // If pingBinder returns null or false, try running a simple command
+      // as a fallback test - if it succeeds, Shizuku is available
+      try {
+        final testCmd = await _api.runCommand('echo shizuku_test');
+        if (testCmd != null && testCmd.contains('shizuku_test')) {
+          _isConnected = true;
+          return true;
+        }
+      } catch (_) {
+        // Fallback failed too
+      }
+      return false;
     } catch (e) {
       return false;
     }
@@ -15,9 +33,25 @@ class ShizukuService {
 
   /// Check if we have Shizuku permission
   Future<bool> hasPermission() async {
+    if (!_isConnected) {
+      final available = await isShizukuAvailable();
+      if (!available) return false;
+    }
     try {
       final result = await _api.checkPermission();
-      return result ?? false;
+      if (result == true) {
+        _hasPerm = true;
+        return true;
+      }
+      // Fallback: try to get our own UID which requires permission
+      try {
+        final uidResult = await _api.runCommand('id');
+        if (uidResult != null && uidResult.isNotEmpty) {
+          _hasPerm = true;
+          return true;
+        }
+      } catch (_) {}
+      return false;
     } catch (e) {
       return false;
     }
@@ -27,7 +61,11 @@ class ShizukuService {
   Future<bool> requestPermission() async {
     try {
       final result = await _api.requestPermission();
-      return result ?? false;
+      if (result == true) {
+        _hasPerm = true;
+        return true;
+      }
+      return false;
     } catch (e) {
       return false;
     }

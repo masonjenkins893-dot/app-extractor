@@ -222,7 +222,7 @@ class ApkAnalyzer {
     uiDump['values_files'] = valuesInfo;
 
     // Extract resource IDs
-    uiDump['resource_summary'] = _summarizeResources(outputDir);
+    uiDump['resource_summary'] = await _summarizeResources(outputDir);
 
     // Save the dump
     final dumpFile = File('$outputDir/ui_dump.json');
@@ -354,17 +354,17 @@ class ApkAnalyzer {
     return '$name: ${strings.length} strings';
   }
 
-  Map<String, dynamic> _summarizeResources(String outputDir) {
+  Future<Map<String, dynamic>> _summarizeResources(String outputDir) async {
     return {
-      'layout_files': _countFiles('$outputDir/res/layout'),
-      'drawable_files': _countFilesGlob('$outputDir/res', 'drawable'),
-      'mipmap_files': _countFilesGlob('$outputDir/res', 'mipmap'),
-      'values_files': _countFiles('$outputDir/res/values'),
-      'anim_files': _countFilesGlob('$outputDir/res', 'anim'),
-      'menu_files': _countFilesGlob('$outputDir/res', 'menu'),
-      'xml_files': _countFilesGlob('$outputDir/res', 'xml'),
-      'raw_files': _countFilesGlob('$outputDir/res', 'raw'),
-      'asset_files': _countFiles('$outputDir/assets'),
+      'layout_files': await _countFiles('$outputDir/res/layout'),
+      'drawable_files': await _countFilesGlob('$outputDir/res', 'drawable'),
+      'mipmap_files': await _countFilesGlob('$outputDir/res', 'mipmap'),
+      'values_files': await _countFiles('$outputDir/res/values'),
+      'anim_files': await _countFilesGlob('$outputDir/res', 'anim'),
+      'menu_files': await _countFilesGlob('$outputDir/res', 'menu'),
+      'xml_files': await _countFilesGlob('$outputDir/res', 'xml'),
+      'raw_files': await _countFilesGlob('$outputDir/res', 'raw'),
+      'asset_files': await _countFiles('$outputDir/assets'),
     };
   }
 
