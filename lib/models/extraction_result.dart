@@ -11,6 +11,16 @@ class ExtractionResult {
   final double totalSizeMB;
   final String zipFilePath;
 
+  // Decompilation data
+  final Map<String, dynamic>? decompilationData;
+  final String? obfuscationLevel;
+  final List<String>? detectedFrameworks;
+  final List<String>? detectedLibraries;
+  final List<String>? detectedSDKs;
+  final int? totalClasses;
+  final int? totalMethods;
+  final int? totalStrings;
+
   ExtractionResult({
     required this.appName,
     required this.packageName,
@@ -23,6 +33,14 @@ class ExtractionResult {
     required this.dexInfo,
     required this.totalSizeMB,
     required this.zipFilePath,
+    this.decompilationData,
+    this.obfuscationLevel,
+    this.detectedFrameworks,
+    this.detectedLibraries,
+    this.detectedSDKs,
+    this.totalClasses,
+    this.totalMethods,
+    this.totalStrings,
   });
 
   int get totalFiles => extractedFiles.length;

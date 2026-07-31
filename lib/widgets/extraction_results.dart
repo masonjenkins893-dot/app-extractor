@@ -42,6 +42,12 @@ class ExtractionResults extends StatelessWidget {
           _buildStatsGrid(),
           const SizedBox(height: 16),
 
+          // Obfuscation status
+          if (result.obfuscationLevel != null) ...[
+            _buildObfuscationCard(),
+            const SizedBox(height: 12),
+          ],
+
           // Categories
           _buildCategorySection('UI Layouts', Icons.dashboard, result.uiLayouts, Colors.purple),
           const SizedBox(height: 8),
@@ -52,40 +58,65 @@ class ExtractionResults extends StatelessWidget {
           _buildCategorySection('Manifest', Icons.description, result.manifestInfo, Colors.blue),
           const SizedBox(height: 8),
           _buildCategorySection('DEX Info', Icons.code, result.dexInfo, Colors.green),
+
+          // Detected frameworks
+          if (result.detectedFrameworks != null &&
+              result.detectedFrameworks!.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            _buildDetectedSection('Frameworks', Icons.widgets, Colors.blue, result.detectedFrameworks!),
+          ],
+
+          // Detected libraries
+          if (result.detectedLibraries != null &&
+              result.detectedLibraries!.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            _buildDetectedSection('Libraries', Icons.library_books, Colors.purple, result.detectedLibraries!),
+          ],
+
+          // Detected SDKs
+          if (result.detectedSDKs != null &&
+              result.detectedSDKs!.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            _buildDetectedSection('SDKs', Icons.extension, Colors.orange, result.detectedSDKs!),
+          ],
         ],
       ),
     );
   }
 
   Widget _buildStatsGrid() {
-    return Row(
+    return GridView.count(
+      crossAxisCount: 3,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: 8,
+      crossAxisSpacing: 8,
+      childAspectRatio: 1.5,
       children: [
-        Expanded(child: _buildStatCard('Files', result.totalFiles.toString(), Icons.insert_drive_file, Colors.blue)),
-        const SizedBox(width: 8),
-        Expanded(child: _buildStatCard('Size', '${result.totalSizeMB.toStringAsFixed(1)}MB', Icons.storage, Colors.green)),
-        const SizedBox(width: 8),
-        Expanded(child: _buildStatCard('Layouts', result.uiLayouts.length.toString(), Icons.dashboard, Colors.purple)),
+        _buildStatCard('Files', result.totalFiles.toString(), Icons.insert_drive_file, Colors.blue),
+        _buildStatCard('Classes', '${result.totalClasses ?? 0}', Icons.code, Colors.purple),
+        _buildStatCard('Methods', '${result.totalMethods ?? 0}', Icons.functions, Colors.teal),
       ],
     );
   }
 
   Widget _buildStatCard(String label, String value, IconData icon, Color color) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: color.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.2)),
+        borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, color: color, size: 20),
+          Icon(icon, color: color, size: 16),
           const SizedBox(height: 4),
           Text(
             value,
             style: TextStyle(
               color: color,
-              fontSize: 16,
+              fontSize: 14,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -93,8 +124,107 @@ class ExtractionResults extends StatelessWidget {
             label,
             style: TextStyle(
               color: Colors.grey[500],
-              fontSize: 10,
+              fontSize: 9,
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildObfuscationCard() {
+    final isObfuscated = result.obfuscationLevel!.toLowerCase().contains('heavy') ||
+        result.obfuscationLevel!.toLowerCase().contains('moderate');
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: isObfuscated ? Colors.orange.withOpacity(0.1) : Colors.green.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: isObfuscated ? Colors.orange.withOpacity(0.3) : Colors.green.withOpacity(0.3),
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            isObfuscated ? Icons.lock : Icons.lock_open,
+            color: isObfuscated ? Colors.orange[400] : Colors.green[400],
+            size: 20,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isObfuscated ? 'Obfuscated Code Detected' : 'Minimal Obfuscation',
+                  style: TextStyle(
+                    color: isObfuscated ? Colors.orange[300] : Colors.green[300],
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  result.obfuscationLevel!,
+                  style: TextStyle(
+                    color: Colors.grey[400],
+                    fontSize: 10,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDetectedSection(String title, IconData icon, Color color, List<String> items) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.05),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: color, size: 16),
+              const SizedBox(width: 8),
+              Text(
+                'Detected $title',
+                style: TextStyle(
+                  color: color,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: items.map((item) {
+              return Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: color.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  item,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              );
+            }).toList(),
           ),
         ],
       ),
